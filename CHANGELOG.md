@@ -6,7 +6,7 @@ All notable changes to quicksat are recorded here. The format follows [Keep a Ch
 
 ### Added
 
-- The delta-V config takes an optional `thrust`, all the thrusters firing together. With it and a mass budget, `DeltaVBudget.burn_durations()` gives how long each manoeuvre fires them, at the in-orbit wet mass. The budget's table has a `Burn each [min]` column, and the Sizing Editor shows the longest burn. The sizing sample has four 1 N thrusters.
+- The delta-V config takes an optional `thrust`, all the thrusters firing together. With it and a mass budget, `DeltaVBudget.burn_durations()` gives how long each manoeuvre fires them, at the in-orbit wet mass. The budget's table has a `Burn each [min]` column, and the Sizing Editor shows the longest burn. The thrust is taken as constant, so the durations are for information only: a blow-down system's thrust falls as its tank empties. The sizing sample has four 1 N thrusters.
 - `DataBudget.memory_full_after` gives the days until the mass memory is full, when the downlink does not keep up. The data budget's table and the Sizing Editor show it, only with a negative margin.
 - The Sizing Editor's manoeuvres have up and down buttons, to set their order.
 

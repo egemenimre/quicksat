@@ -145,7 +145,7 @@ class Propulsion(Commented):
 
     isp: TimeQty
     thrust: ForceQty | None = None
-    """All the thrusters firing together, for the burn durations, if given."""
+    """All the thrusters firing together, taken as constant, for the burn durations."""
 
     @field_validator("thrust")
     @classmethod
@@ -427,8 +427,9 @@ class DeltaVBudget:
         How long each manoeuvre fires the thrusters, all its impulses together.
 
         Every manoeuvre is flown at the mass budget's in-orbit wet mass, unless one is
-        passed in. That is the heaviest, so the burns are the longest. The margin, which
-        is on the total, is left out.
+        passed in, and at a constant thrust. So the durations are for information only:
+        a blow-down system's thrust falls as its tank empties, and its late burns take
+        longer. The margin, which is on the total, is left out.
 
         Parameters
         ----------

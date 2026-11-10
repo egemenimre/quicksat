@@ -297,7 +297,7 @@ def _delta_v(delta_v: DeltaVBudget) -> dict:
                     "Longest burn",
                     _v(longest, "min", "{:,.1f}"),
                     "min",
-                    f"at {_q(thrust, 'N', '{:g}')} N, at the in-orbit wet mass",
+                    f"at a constant {_q(thrust, 'N', '{:g}')} N, for information only",
                 )
             )
     return {"figures": figures, "tables": tables}
