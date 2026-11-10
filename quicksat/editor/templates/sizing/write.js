@@ -95,7 +95,7 @@ function deltavYaml() {
   const D = project.deltav;
   const lines = start(D.comments);
   helpLines(lines, 0, "propulsion");
-  block(lines, 0, "propulsion", [["isp", yq(D.propulsion.isp)]], D.propulsion.comments);
+  block(lines, 0, "propulsion", [["isp", yq(D.propulsion.isp)], ["thrust", yq(D.propulsion.thrust)]], D.propulsion.comments);
   lines.push("");
   helpLines(lines, 0, "margin");
   lines.push(`margin: ${yn(D.margin)}`);

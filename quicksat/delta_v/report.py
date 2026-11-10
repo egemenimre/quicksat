@@ -30,6 +30,7 @@ _COLUMNS = (
     "value",
     "loss_factor",
     "each",
+    "burn",
     "occurrences",
     "deltav",
     "comments",
@@ -43,6 +44,7 @@ HEADERS = {
     "value": "Input",
     "loss_factor": "Loss factor",
     "each": "ΔV each [m/s]",
+    "burn": "Burn each [min]",
     "occurrences": "Times",
     "deltav": "ΔV total [m/s]",
     "comments": "Comments",
@@ -52,6 +54,7 @@ HEADERS = {
 FORMATS = {
     "loss_factor": "{:,.3g}",
     "each": "{:,.3f}",
+    "burn": "{:,.1f}",
     "occurrences": "{:,.1f}",
     "deltav": "{:,.2f}",
 }
@@ -74,7 +77,8 @@ def tabulate(
     Parameters
     ----------
     frame : pd.DataFrame
-        A resolved manoeuvre table, from `DeltaVBudget.resolve`
+        A resolved manoeuvre table, from `DeltaVBudget.resolve`, with `burn_each` in
+        min when there are burn durations
     config : DeltaVConfig
         The budget's settings, for the margin
     margin : bool
@@ -113,6 +117,7 @@ def _assemble(
 ) -> pd.DataFrame:
     """
     The report's rows, with the phases in the file's order, each tagged by `row_type`.
+    The burn column is there only when the frame has burn durations.
     """
     rows = []
 
@@ -129,6 +134,7 @@ def _assemble(
                     value=f"{item.value:.6g}",
                     loss_factor=item.loss_factor,
                     each=item.deltav_each,
+                    burn=getattr(item, "burn_each", NAN),
                     occurrences=item.occurrences,
                     deltav=item.deltav_total,
                     comments=item.comments,
@@ -153,4 +159,5 @@ def _assemble(
         )
         rows.append(_row("", "Total ΔV", "total", deltav=subtotal + allowance))
 
-    return pd.DataFrame(rows, columns=list(_COLUMNS))
+    columns = [c for c in _COLUMNS if c != "burn" or "burn_each" in frame]
+    return pd.DataFrame(rows, columns=columns)

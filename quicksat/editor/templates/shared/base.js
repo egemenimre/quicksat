@@ -176,7 +176,7 @@ function radioRow(obj, key, options) {
 }
 
 /** The user's comments on a block: written to its `comments` field, and never changed by the editor. */
-function commentsBox(obj, label = "Your comments", { open = false, note } = {}) {
+function commentsBox(obj, label = "Your comments", { note } = {}) {
   const has = () => (obj.comments || "").trim() !== "";
   const summary = el("summary", {}, label, " ", el("span", { class: "has", text: has() ? "· written" : "" }));
   const area = el("textarea", {
@@ -188,7 +188,8 @@ function commentsBox(obj, label = "Your comments", { open = false, note } = {}) 
       changed();
     },
   });
-  return el("details", { class: "comments", open: open || has() },
+  // open only when it holds something, so that an empty box takes one line
+  return el("details", { class: "comments", open: has() },
     summary, area,
     el("div", { class: "kept", text: note || "Kept through every edit and save. The lines starting with # in the file are help, and are rewritten on each save." }));
 }

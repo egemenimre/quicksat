@@ -81,7 +81,8 @@ def serve_main(argv: list[str]) -> None:
     parser.add_argument(
         "output",
         nargs="?",
-        help="the folder to write the viewer in, for the Scenario Editor",
+        help="the folder to write the viewer in, for the Scenario Editor: by default "
+        "output, beside the first folder",
     )
     parser.add_argument(
         "--port",

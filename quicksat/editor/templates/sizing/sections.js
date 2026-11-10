@@ -14,7 +14,7 @@ const BUDGETS = {
 /** The comments on a whole file, which head its first step and its tab. */
 function overallBox(key) {
   return el("div", { class: "overall" }, commentsBox(project[key], `Your comments on ${BUDGETS[key].label}`, {
-    open: true, note: `They go in the comments field at the top of ${project.names[key]}.`,
+    note: `They go in the comments field at the top of ${project.names[key]}.`,
   }));
 }
 
@@ -95,7 +95,7 @@ const SECTIONS = {
     render(body) {
       const D = project.requirements.data;
       const g = grid(body);
-      row(g, "Orbits without downlink", numberInput(D, "orbits_without_downlink", { min: 0 }), "the longest run with no pass to send the payload data; empty for none");
+      row(g, "Orbits without downlink", numberInput(D, "orbits_without_downlink", { min: 0, placeholder: "none" }), "the longest run with no pass to send the payload data; empty for none");
       body.append(commentsBox(D, "Your comments on the duration without image downlink"));
     },
   },
@@ -232,6 +232,7 @@ const SECTIONS = {
       const D = project.deltav;
       const g = grid(body);
       qField(g, "Isp", D.propulsion, "isp", ["s"], "specific impulse");
+      row(g, "Thrust", quantityInput(D.propulsion, "thrust", ["N", "mN"], { placeholder: "none" }), "all the thrusters firing together, for the burn durations; empty for none");
       row(g, "Margin", el("span", { class: "ctl" }, numberInput(D, "margin", { min: 0 }), el("span", { class: "unit", text: "% on the total" })));
       row(g, "Collision avoidance", checkbox(D.collision_avoidance, "return_burn", "return burn: each avoidance comes back down"));
       body.append(commentsBox(D.propulsion, "Your comments on the propulsion"));
@@ -261,7 +262,7 @@ const SECTIONS = {
           el("td", {}, checkbox(item, "recurring", "per year")),
           el("td", {}, numberInput(item, "loss_factor", { min: 1, width: 55 })),
           el("td", { class: "fill" }, textInput(item, "comments", { cls: "fill" })),
-          el("td", { class: "tools" }, itemTools(rows, index, { copy: (r) => ({ ...r, id: `${r.id}_copy`, value: { ...r.value } }) })));
+          el("td", { class: "tools" }, itemTools(rows, index, { order: true, copy: (r) => ({ ...r, id: `${r.id}_copy`, value: { ...r.value } }) })));
         table.append(tr);
       });
       body.append(el("div", { class: "scroll-x" }, table));

@@ -137,6 +137,11 @@ const view3d = (() => {
   /** A node's own triangles: the node itself, or the primitives the loader put under it. */
   const ownMeshes = (object) => (object.isMesh ? [object] : object.children.filter((c) => c.isMesh && !model.nodes.some((n) => n.object === c)));
 
+  /** Whether a panel or a surface takes its area from the part, which must then be flat. */
+  const flatNeeded = (partName) =>
+    (project.hasPower && P.panels.items.some((p) => p.source === "part" && p.part === partName))
+    || (project.hasThermal && T.surfaces.items.some((s) => s.source === "part" && s.part === partName));
+
   /** A part's area, area-weighted normal and centre in body axes, and whether it is flat to 1 deg. */
   function partGeometry(partName) {
     const objects = objectsOf(partName);
@@ -216,7 +221,13 @@ const view3d = (() => {
     if (selection && selection.kind === "part") {
       highlight(selection.name);
       const g = partGeometry(selection.name);
-      text = `<b>${escapeHtml(selection.name)}</b>` + (g ? ` · ${g.flat ? "flat" : `<span class="bad">not flat: faces differ by up to ${g.maxAngle.toFixed(0)}°</span>`} · ${g.area.toFixed(4)} m²` : " · no surface of its own");
+      // red only where a panel or a surface needs the part flat: any other part may be a solid
+      const flatness = (g) => {
+        if (g.flat) return "flat";
+        const notFlat = `not flat: faces differ by up to ${g.maxAngle.toFixed(0)}°`;
+        return flatNeeded(selection.name) ? `<span class="bad">${notFlat}</span>` : `${notFlat}, and no panel or surface uses it`;
+      };
+      text = `<b>${escapeHtml(selection.name)}</b>` + (g ? ` · ${flatness(g)} · ${g.area.toFixed(4)} m²` : " · no surface of its own");
       if (g && g.flat) arrow(g.normal, g.centre, size * 0.4, "#f5b13d", "normal");
     } else if (selection && selection.kind === "panel") {
       const p = selection.item;

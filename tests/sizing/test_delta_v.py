@@ -14,10 +14,12 @@ The fixture flies from the sample 500 km orbit, where the circular velocity is
     deorbit to a 250 km perigee     70.78 m/s
     a 60 deg plane change         7612.6 m/s, the circular velocity itself
     80 m/s at Isp 220 s, 450 kg dry   17.00 kg of propellant
+    the same at 4 N, from 467 kg      152.82 min of burn
 """
 
 import pytest
 from astropy.tests.helper import assert_quantity_allclose
+from pydantic import ValidationError
 
 from quicksat import Q_, R_EARTH
 from quicksat.delta_v.budget import (
@@ -412,3 +414,63 @@ def test_the_propellant_loaded_is_checked_against_the_propellant_required(
 
 def test_with_no_mass_budget_there_is_no_check(budget):
     assert budget.checks() == []
+
+
+# --- the burn durations ------------------------------------------------------
+
+THRUST_CONFIG = CONFIG.replace("  isp: 220 s\n", "  isp: 220 s\n  thrust: 4 N\n")
+
+
+def test_burn_duration_from_the_thrust(tmp_path):
+    """
+    17.00 kg spent at 4 N / 2157.5 m/s takes 9169 s, from 467 kg: 450 kg after the burn.
+    """
+    rows = ["phasing,Phasing,Operations,given,80 m/s,1,false,"]
+    budget = DeltaVBudget.from_csv(*write_budget(tmp_path, rows, config=THRUST_CONFIG))
+    (duration,) = budget.burn_durations(Q_(467, "kg"))
+    assert_quantity_allclose(duration, Q_(152.82, "min"), atol=Q_(0.01, "min"))
+
+
+def test_burn_durations_need_a_thrust(tmp_path):
+    budget = DeltaVBudget.from_csv(*write_budget(tmp_path))
+    with pytest.raises(ValueError, match="no thrust"):
+        budget.burn_durations(Q_(467, "kg"))
+
+
+def test_burn_durations_need_a_wet_mass_from_somewhere(tmp_path):
+    budget = DeltaVBudget.from_csv(*write_budget(tmp_path, config=THRUST_CONFIG))
+    with pytest.raises(ValueError, match="no mass budget attached"):
+        budget.burn_durations()
+
+
+def test_burn_durations_take_the_wet_mass_from_the_attached_budget(
+    tmp_path, mass_budget
+):
+    paths = write_budget(tmp_path, config=THRUST_CONFIG)
+    attached = DeltaVBudget.from_csv(*paths, mass_budget=mass_budget)
+    loose = DeltaVBudget.from_csv(*paths)
+    assert_quantity_allclose(
+        attached.burn_durations(), loose.burn_durations(mass_budget.in_orbit_mass())
+    )
+
+
+def test_a_thrust_of_zero_is_refused():
+    with pytest.raises(ValidationError, match="thrust must be above 0"):
+        DeltaVConfig.from_yaml_text(THRUST_CONFIG.replace("4 N", "0 N"))
+
+
+def test_the_report_shows_the_burns_with_a_thrust_and_a_mass(tmp_path, mass_budget):
+    """Without the thrust or the spacecraft, the column is left out."""
+    no_thrust = DeltaVBudget.from_csv(*write_budget(tmp_path), mass_budget=mass_budget)
+    assert "burn" not in no_thrust.tabulated_deltav().data.columns
+    paths = write_budget(tmp_path, config=THRUST_CONFIG)
+    assert "burn" not in DeltaVBudget.from_csv(*paths).tabulated_deltav().data.columns
+
+    budget = DeltaVBudget.from_csv(*paths, mass_budget=mass_budget)
+    report = budget.tabulated_deltav()
+    assert "Burn each [min]" in report.to_html()
+    rows = report.data[report.data["row_type"] == "manoeuvre"]
+    durations = budget.burn_durations().value
+    by_id = dict(zip(budget.resolve()["manoeuvre_id"], durations, strict=True))
+    expected = [by_id[item] for item in rows["manoeuvre_id"]]
+    assert list(rows["burn"]) == pytest.approx(expected)

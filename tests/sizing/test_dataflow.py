@@ -139,6 +139,17 @@ def test_a_negative_margin_when_generation_outruns_downlink():
     )
 
 
+def test_the_memory_fills_only_with_a_negative_margin(budget):
+    """
+    With 198 GB a day left behind, 450 - 252, a 2 TB memory is full after 10.10 days.
+    """
+    assert budget.memory_full_after is None
+    failing = build(model=MODEL.replace("duty_cycle: 5 %", "duty_cycle: 10 %"))
+    assert_quantity_allclose(
+        failing.memory_full_after, Q_(2000 / 198, "day"), rtol=1e-4
+    )
+
+
 # --- validation --------------------------------------------------------------
 
 
@@ -214,6 +225,16 @@ def test_report_rows_match_the_properties(budget):
         Q_(value("Data generation rate"), "Mbit/s"), budget.effective_datarate
     )
     assert value("Mass memory") == pytest.approx(2000)
+
+
+def test_the_report_says_when_the_memory_is_full():
+    """Only with a negative margin, as the backlog then grows."""
+    assert "Memory full after" not in list(build().tabulated_data().data["item"])
+    failing = build(model=MODEL.replace("duty_cycle: 5 %", "duty_cycle: 10 %"))
+    frame = failing.tabulated_data().data
+    row = frame.loc[frame["item"] == "Memory full after"].iloc[0]
+    assert row["value"] == pytest.approx(failing.memory_full_after.to_value("day"))
+    assert row["row_type"] == "storage"
 
 
 def test_with_no_requirement_the_report_has_no_storage_required():

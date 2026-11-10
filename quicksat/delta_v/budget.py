@@ -21,7 +21,7 @@ import pandas as pd
 
 # astropy.constants creates its constants at import, so pyright cannot see them
 from astropy.constants import g0  # pyright: ignore[reportAttributeAccessIssue]
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from quicksat import MU_EARTH, Q_, R_EARTH, u
 from quicksat.delta_v.report import tabulate
@@ -33,6 +33,7 @@ if TYPE_CHECKING:  # a type annotation only, so quicksat.mass stays unimported
 
 from quicksat.utils.parser_helpers import (
     Commented,
+    ForceQty,
     NoSpaceStr,
     PlainQty,
     TimeQty,
@@ -143,6 +144,16 @@ class Propulsion(Commented):
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")
 
     isp: TimeQty
+    thrust: ForceQty | None = None
+    """All the thrusters firing together, for the burn durations, if given."""
+
+    @field_validator("thrust")
+    @classmethod
+    def _thrust_above_zero(cls, thrust):
+        """Refuses a thrust of 0, which no burn could end with."""
+        if thrust is not None and thrust.value <= 0:
+            raise ValueError(f"thrust must be above 0, got {thrust}")
+        return thrust
 
 
 class CollisionAvoidance(Commented):
@@ -411,6 +422,47 @@ class DeltaVBudget:
         )
         return (dry_mass * (np.exp(ratio) - 1)).to("kg")
 
+    def burn_durations(self, wet_mass=None):
+        """
+        How long each manoeuvre fires the thrusters, all its impulses together.
+
+        Every manoeuvre is flown at the mass budget's in-orbit wet mass, unless one is
+        passed in. That is the heaviest, so the burns are the longest. The margin, which
+        is on the total, is left out.
+
+        Parameters
+        ----------
+        wet_mass : Quantity, optional
+            The mass at each burn
+
+        Returns
+        -------
+        durations : Quantity
+            One per manoeuvre, in the list's order, in min
+
+        Raises
+        ------
+        ValueError
+            If the propulsion has no thrust, or if there is neither a wet mass nor a
+            mass budget
+        """
+        thrust = self.config.propulsion.thrust
+        if thrust is None:
+            raise ValueError("The propulsion has no thrust, for the burn durations.")
+        if wet_mass is None:
+            if self.mass_budget is None:
+                raise ValueError(
+                    "No wet mass given and no mass budget attached. Pass a wet mass, "
+                    "or build the delta-V budget with mass_budget=... to take it "
+                    "from there."
+                )
+            wet_mass = self.mass_budget.in_orbit_mass()
+        exhaust_velocity = self.config.propulsion.isp * g0
+        deltav = Q_(self.resolve()["deltav_each"].to_numpy(dtype=float), "m/s")
+        ratio = (deltav / exhaust_velocity).to(u.dimensionless_unscaled)
+        used = wet_mass * (1 - np.exp(-ratio))
+        return (used * exhaust_velocity / thrust).to("min")
+
     def checks(self) -> list[Check]:
         """
         The check: the propellant loaded, from the mass budget, against the propellant
@@ -441,6 +493,8 @@ class DeltaVBudget:
         """
         The budget as a document: every manoeuvre, with subtotals by phase.
 
+        With a thrust and a mass budget, it also gives each manoeuvre's burn duration.
+
         Parameters
         ----------
         margin : bool
@@ -455,7 +509,10 @@ class DeltaVBudget:
         report : Styler
             One row per manoeuvre and per subtotal
         """
-        return tabulate(self.resolve(), self.config, margin, comments, loss_factor)
+        frame = self.resolve()
+        if self.config.propulsion.thrust is not None and self.mass_budget is not None:
+            frame = frame.assign(burn_each=self.burn_durations().to_value("min"))
+        return tabulate(frame, self.config, margin, comments, loss_factor)
 
     def _grouped(self, column: str, margin: bool) -> pd.DataFrame:
         """The resolved delta-V summed over one column, with or without the margin."""

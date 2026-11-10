@@ -120,12 +120,14 @@ dvconfig:
   info: |-
     <p>The settings of the delta-V budget. The orbit and the design life come from <code>mission.yaml</code>.</p>
     <span class="k">Isp</span><p>The specific impulse, for the rocket equation. Hydrazine monopropellant gives about 220 s.</p>
+    <span class="k">Thrust</span><p>Optional: all the thrusters that fire together. With it, the budget gives how long each manoeuvre burns, at the in-orbit wet mass. A burn that takes a large part of an orbit is no longer one impulse: split the manoeuvre into several burns, or raise its loss factor.</p>
     <span class="k">Margin</span><p>In percent, one allowance on the total delta-V.</p>
     <span class="k">Collision avoidance</span><p>With the return burn, each avoidance goes up and comes back down, which doubles its delta-V. Leave it off when the satellite was due to be raised anyway. The avoidance then also pays off some of the drag make-up.</p>
 
 propulsion:
   file: >-
-    The specific impulse, for the rocket equation.
+    The specific impulse, for the rocket equation. The thrust is optional: all the
+    thrusters firing together, for the burn durations.
 
 margin:
   file: >-

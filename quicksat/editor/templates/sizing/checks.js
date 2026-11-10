@@ -105,6 +105,7 @@ function runChecks() {
   {
     const D = project.deltav;
     positive("dvconfig", "the Isp", D.propulsion.isp);
+    if (!blank(D.propulsion.thrust)) positive("dvconfig", "the thrust", D.propulsion.thrust);
     atLeast("dvconfig", "the margin", D.margin, 0);
     project.manoeuvres.forEach((r, i) => {
       const what = r.id || `row ${i + 1}`;

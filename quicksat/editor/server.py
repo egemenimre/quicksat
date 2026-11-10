@@ -18,6 +18,7 @@ itself after `IDLE_S` with no page open. `decisions.md` 18 explains it, and
 """
 
 import json
+import os
 import secrets
 import sys
 import threading
@@ -117,7 +118,8 @@ class EditorServer(ThreadingHTTPServer):
     folder : str or Path
         The folder of input files
     output : str or Path, optional
-        The folder for the viewer, which only the Scenario Editor needs
+        The folder for the viewer, which only the Scenario Editor needs: by default
+        `output` beside `folder`, as in the samples
     port : int, optional
         The port, 0 for any free one, by default `PORT` or the next free one
     scenario_file, power_file, consumption_files, thermal_file : optional
@@ -152,9 +154,7 @@ class EditorServer(ThreadingHTTPServer):
                 f"no scenario file and no sizing file, such as mission.yaml: {self.folder}"
             )
         if not self.sizing and output is None:
-            raise ValueError(
-                "The Scenario Editor needs an output folder for the viewer."
-            )
+            output = os.path.normpath(self.folder / os.pardir / "output")
         self.output = Path(output) if output is not None else None
         # 12 characters, 72 bits: a guess costs a request to this computer
         self.key = secrets.token_urlsafe(9)

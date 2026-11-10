@@ -203,7 +203,7 @@ function readDeltaV(file) {
   const p = mapOf(m.propulsion), c = mapOf(m.collision_avoidance);
   return {
     comments: textOf(m.comments),
-    propulsion: { isp: readQ(p.isp, "s", "isp"), comments: textOf(p.comments) },
+    propulsion: { isp: readQ(p.isp, "s", "isp"), thrust: readQ(p.thrust, "N", "thrust"), comments: textOf(p.comments) },
     margin: readNum(m.margin, "margin", 0),
     collision_avoidance: { return_burn: readBool(c.return_burn, true), comments: textOf(c.comments) },
   };

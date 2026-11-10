@@ -16,7 +16,6 @@ from pathlib import Path
 
 import pytest
 
-from quicksat.editor.__main__ import main
 from quicksat.editor.actions import budget_files
 from quicksat.editor.budgets import budget_results
 from quicksat.editor.server import HOST, PREFIX, EditorServer
@@ -180,6 +179,33 @@ def test_without_requirements_only_the_propellant_and_the_downlink_are_checked(f
     assert "Mass memory" in labels and "Storage needed" not in labels
 
 
+def test_a_thrust_gives_the_longest_burn(folder):
+    """The delta-V budget's figures, and its table's column, come with the thrust."""
+    config = folder / NAMES["deltav"]
+    deltav = budget_results(folder)["budgets"]["deltav"]
+    assert "Longest burn" not in [figure["label"] for figure in deltav["figures"]]
+    titles = [column["title"] for column in deltav["tables"]["budget"]["columns"]]
+    assert "Burn each [min]" not in titles
+    config.write_text(
+        config.read_text().replace("isp: 220 s", "isp: 220 s\n  thrust: 4 N")
+    )
+    deltav = budget_results(folder)["budgets"]["deltav"]
+    (longest,) = [f for f in deltav["figures"] if f["label"] == "Longest burn"]
+    assert longest["unit"] == "min" and longest["number"] > 0
+    titles = [column["title"] for column in deltav["tables"]["budget"]["columns"]]
+    assert "Burn each [min]" in titles
+
+
+def test_a_negative_margin_says_when_the_memory_is_full(folder):
+    model = folder / NAMES["data"]
+    data = budget_results(folder)["budgets"]["data"]
+    assert "Memory full after" not in [figure["label"] for figure in data["figures"]]
+    model.write_text(model.read_text().replace("duty_cycle: 5 %", "duty_cycle: 10 %"))
+    data = budget_results(folder)["budgets"]["data"]
+    (full,) = [f for f in data["figures"] if f["label"] == "Memory full after"]
+    assert full["bad"] and full["unit"] == "days" and full["number"] > 0
+
+
 def test_the_page_holds_the_results(folder):
     assert sizing_data(folder)["results"]["budgets"]["mass"] is not None
 
@@ -279,11 +305,3 @@ def test_the_scenario_server_works_out_no_budgets(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
-
-
-def test_the_scenario_editor_needs_an_output_folder():
-    with pytest.raises(ValueError, match="output folder"):
-        EditorServer(TESTS / "scenario" / "data")
-    with pytest.raises(SystemExit) as exit_info:
-        main(["serve", str(TESTS / "scenario" / "data"), "--no-browser"])
-    assert exit_info.value.code == 1

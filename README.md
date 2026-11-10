@@ -100,7 +100,7 @@ The editor's server runs on your computer only. It serves the Scenario Editor, a
    python -m quicksat.editor serve sample/power/data sample/power/output
    ```
 
-   The first folder holds the input files, and the second is where the viewer goes. Keep the terminal open while you work.
+   The first folder holds the input files, and the second is where the viewer goes. Without the second, the viewer goes in `output`, beside the first, as in the samples. Keep the terminal open while you work.
 2. **The editor opens in your browser** by itself. If it does not, open the address that the server prints, such as `http://localhost:8780/quicksat/editor?key=...`.
 3. **Edit the files.** The Setup tab takes you through every file, step by step, with an explanation of each choice. The other tabs edit the same data by theme, and a side panel shows the 3D model.
 4. **Design the activities.** The Activities tab is the Activity Designer: the run above the list of activities, with the orbit in 3D, the ground track and the timeline. **Generate scenario** runs the list as it is on the page, in a second or two after the first run, and writes nothing. At first the list runs once, and the time after it is grey. **Repeat the list** repeats it until the run ends. Select a row to see where its activity falls, or click the timeline to find the row. [How to plan the activities](https://github.com/egemenimre/quicksat/blob/master/docs/guides/scenario/plan_the_activities.md) walks through it.

@@ -289,6 +289,17 @@ def _delta_v(delta_v: DeltaVBudget) -> dict:
                 ("item", ["Propellant loaded", _v(loaded, "kg"), "kg"]),
             ],
         )
+        thrust = delta_v.config.propulsion.thrust
+        if thrust is not None:
+            longest = delta_v.burn_durations().max()
+            figures.append(
+                _figure(
+                    "Longest burn",
+                    _v(longest, "min", "{:,.1f}"),
+                    "min",
+                    f"at {_q(thrust, 'N', '{:g}')} N, at the in-orbit wet mass",
+                )
+            )
     return {"figures": figures, "tables": tables}
 
 
@@ -319,6 +330,17 @@ def _data(data: DataBudget) -> dict:
             f"{_q(data.contact_per_day, 'min', '{:,.0f}')} min of contact a day",
         ),
     ]
+    full_after = data.memory_full_after
+    if full_after is not None:
+        figures.append(
+            _figure(
+                "Memory full after",
+                _v(full_after, "day", "{:,.1f}"),
+                "days",
+                "from empty, with this downlink",
+                bad=True,
+            )
+        )
     runs = [("item", ["1 orbit", _v(data.storage_required(1), "GB")])]
     if orbits is not None:
         needed = data.storage_required()
