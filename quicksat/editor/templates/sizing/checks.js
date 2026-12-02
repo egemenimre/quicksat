@@ -132,10 +132,10 @@ function runChecks() {
     for (const c of A.cases.items) {
       if (c.kind === "envelope") {
         for (const axis of ["x", "y", "z"]) positive("cases", `case ${c.name}: the body's ${axis}`, c.body[axis]);
-        for (const axis of ["roll", "pitch"]) atLeast("cases", `case ${c.name}: the ${axis} appendage factor`, c.appendage_factor[axis], 1);
+        for (const axis of CASE_AXES) atLeast("cases", `case ${c.name}: the ${axis} appendage factor`, c.appendage_factor[axis], 1);
         pct("cases", `case ${c.name}: the propellant aboard`, c.propellant);
       } else {
-        for (const axis of ["roll", "pitch"]) positive("cases", `case ${c.name}: the ${axis} inertia`, c.inertia[axis]);
+        for (const axis of CASE_AXES) positive("cases", `case ${c.name}: the ${axis} inertia`, c.inertia[axis]);
       }
     }
     const W = A.wheels;

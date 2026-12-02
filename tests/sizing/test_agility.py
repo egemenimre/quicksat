@@ -13,6 +13,7 @@ its inputs, as an envelope case with a 475 kg spacecraft passed in:
     projection, cos(26.5 deg) * cos(45 deg)                0.633
     axis momentum / torque                                 3.372 N*m*s, 0.380 N*m
     yaw momentum                                           2.38 N*m*s
+    yaw, the same box across x and y, factor 1.10          195.9 kg*m**2
     max rate / acceleration / crossover        0.730 deg/s, 0.001434 rad/s**2, 6.48 deg
     40 deg + 20 s settling against a 113 s target duration      83.7 s, 35.0% margin
     largest slew inside that target duration                    61.4 deg
@@ -38,6 +39,7 @@ inertia_cases:
     appendage_factor:
       roll: 1.07
       pitch: 1.07
+      yaw: 1.10
     propellant: 100 %
   workbook_eol:
     body:
@@ -47,11 +49,13 @@ inertia_cases:
     appendage_factor:
       roll: 1.07
       pitch: 1.07
+      yaw: 1.10
     propellant: 0 %
   stated:
     inertia:
       roll: 300.0 kg*m**2
       pitch: 340.0 kg*m**2
+      yaw: 250.0 kg*m**2
 wheels:
   count: 4
   elevation: 26.5 deg
@@ -254,6 +258,22 @@ def test_a_stated_case_gives_its_inertia_verbatim(config, mission):
 def test_a_stated_case_is_per_axis(config, mission):
     pitch = AgilityBudget(config, mission, Axis.PITCH, "stated")
     assert_quantity_allclose(pitch.inertia, Q_(340.0, "kg * m**2"))
+    assert_quantity_allclose(pitch.yaw_inertia, Q_(250.0, "kg * m**2"))
+
+
+def test_the_yaw_inertia_comes_from_the_box_s_x_and_y_sides(budget, config, mission):
+    """475 kg / 12 * (1.5**2 + 1.5**2) * 1.10, whatever the budget's axis."""
+    assert_quantity_allclose(
+        budget.yaw_inertia, Q_(195.9, "kg * m**2"), atol=Q_(0.1, "kg * m**2")
+    )
+    taller = AgilityConfig.from_yaml_text(CONFIG.replace("z: 2.0 m", "z: 3.0 m"))
+    pitch = AgilityBudget(taller, mission, Axis.PITCH, "workbook", mass=WORKBOOK_MASS)
+    assert_quantity_allclose(pitch.yaw_inertia, budget.yaw_inertia)
+
+
+def test_a_case_needs_a_yaw_figure():
+    with pytest.raises(ValueError, match="yaw"):
+        AgilityConfig.from_yaml_text(CONFIG.replace("      yaw: 250.0 kg*m**2\n", ""))
 
 
 def test_an_envelope_case_needs_a_mass_from_somewhere(config, mission):
@@ -404,7 +424,8 @@ def test_a_case_cannot_be_both_shapes():
     both = CONFIG.replace(
         "  stated:\n    inertia:",
         "  stated:\n    body:\n      x: 1 m\n      y: 1 m\n      z: 1 m\n"
-        "    appendage_factor:\n      roll: 1.0\n      pitch: 1.0\n    inertia:",
+        "    appendage_factor:\n      roll: 1.0\n      pitch: 1.0\n      yaw: 1.0\n"
+        "    inertia:",
     )
     with pytest.raises(ValueError, match="one or the other"):
         AgilityConfig.from_yaml_text(both)
@@ -413,7 +434,9 @@ def test_a_case_cannot_be_both_shapes():
 def test_a_case_cannot_be_neither_shape():
     """And the message names what was found, not just that a union failed."""
     neither = CONFIG.replace(
-        "    appendage_factor:\n      roll: 1.07\n      pitch: 1.07\n", "", 1
+        "    appendage_factor:\n      roll: 1.07\n      pitch: 1.07\n      yaw: 1.10\n",
+        "",
+        1,
     )
     with pytest.raises(ValueError, match=r"missing \['appendage_factor'\]"):
         AgilityConfig.from_yaml_text(neither)

@@ -131,6 +131,8 @@ def test_the_agility_tables_cover_the_selected_case_about_each_axis(folder):
     assert agility["selected"] == "first_guess"
     assert set(agility["variants"]) == {"roll|0", "roll|1", "pitch|0", "pitch|1"}
     assert set(agility["variants"]["roll|0"]["tables"]) == {"", "roll_40"}
+    titles = [column["title"] for column in agility["tables"]["cases"]["columns"]]
+    assert titles[2:5] == ["Roll [kg m²]", "Pitch [kg m²]", "Yaw [kg m²]"]
     assert [figure["label"] for figure in agility["figures"]] == ["roll_40", "pitch_40"]
     rows = agility["tables"]["cases"]["rows"]
     assert [row["cells"][0] for row in rows] == [

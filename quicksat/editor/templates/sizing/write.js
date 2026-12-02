@@ -125,9 +125,9 @@ function agilityYaml() {
   for (const c of A.cases.items) {
     const pairs = c.kind === "envelope"
       ? [["body", flowMap(["x", "y", "z"].map((axis) => [axis, yq(c.body[axis])]))],
-         ["appendage_factor", flowMap(["roll", "pitch"].map((axis) => [axis, yn(c.appendage_factor[axis])]))],
+         ["appendage_factor", flowMap(CASE_AXES.map((axis) => [axis, yn(c.appendage_factor[axis])]))],
          ["propellant", yq(c.propellant)]]
-      : [["inertia", flowMap(["roll", "pitch"].map((axis) => [axis, yq(c.inertia[axis])]))]];
+      : [["inertia", flowMap(CASE_AXES.map((axis) => [axis, yq(c.inertia[axis])]))]];
     block(lines, 2, ys(c.name), pairs, c.comments);
   }
   lines.push("");

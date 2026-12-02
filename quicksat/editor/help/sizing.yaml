@@ -157,9 +157,10 @@ cases:
     <p>Each case is one spacecraft, with one set of mass properties, such as the spacecraft at the start or the end of its life. The names are yours.</p>
     <span class="k">Selected case</span><p>The case that the agility budget checks against the slews the mission needs. The Budgets tab shows it in full. The others are kept for comparison: the Budgets tab compares them in its table of inertia cases, and the agility notebooks can ask for any of them by name.</p>
     <span class="k">Envelope estimate</span><p>A uniform box, with a factor on each axis for the arrays, radiators and booms. Its inertia follows the mass from the mass budget, at the propellant level given.</p>
-    <span class="k">Stated inertia</span><p>The roll and pitch inertia, as a mass properties report gives them. It is a fixed number: nothing checks that it still matches the mass budget.</p>
+    <span class="k">Stated inertia</span><p>The roll, pitch and yaw inertia, as a mass properties report gives them. It is a fixed number: nothing checks that it still matches the mass budget.</p>
+    <span class="k">Yaw</span><p>Each case gives a yaw figure too, from its box or stated. No slew uses it yet.</p>
     <p>A case is one or the other, never both, so each figure has one source.</p>
-    <span class="k">Axes</span><p>x is along the track, y across it, and z towards nadir.</p>
+    <span class="k">Axes</span><p>x is along the track, y across it, and z towards nadir. A box's inertia about roll comes from y and z, about pitch from x and z, and about yaw from x and y.</p>
 
 selected_case:
   file: >-

@@ -294,10 +294,10 @@ const SECTIONS = {
           ? [el("span", { class: "hint", text: "body" }),
              ...["x", "y", "z"].map((axis) => el("span", { class: "ctl" }, axis, quantityInput(item.body, axis, ["m"]))),
              el("span", { class: "hint", text: "appendage factor" }),
-             ...["roll", "pitch"].map((axis) => el("span", { class: "ctl" }, axis, numberInput(item.appendage_factor, axis, { min: 1 }))),
+             ...CASE_AXES.map((axis) => el("span", { class: "ctl" }, axis, numberInput(item.appendage_factor, axis, { min: 1 }))),
              el("span", { class: "hint", text: "propellant aboard" }), quantityInput(item, "propellant", ["%"])]
           : [el("span", { class: "hint", text: "inertia" }),
-             ...["roll", "pitch"].map((axis) => el("span", { class: "ctl" }, axis, quantityInput(item.inertia, axis, ["kg*m**2"])))];
+             ...CASE_AXES.map((axis) => el("span", { class: "ctl" }, axis, quantityInput(item.inertia, axis, ["kg*m**2"])))];
         second.append(el("td", {}, el("span", { class: "ctl wrap gap" }, ...fields)));
         table.append(first, second);
       });
@@ -307,7 +307,7 @@ const SECTIONS = {
         onclick: () => {
           let name = "case";
           for (let n = 2; C.items.some((c) => c.name === name); n++) name = `case_${n}`;
-          C.items.push({ name, kind: "envelope", ...envelope(), inertia: { roll: q("", "kg*m**2"), pitch: q("", "kg*m**2") }, comments: "" });
+          C.items.push({ name, kind: "envelope", ...envelope(), inertia: statedInertia(), comments: "" });
           changed(true);
         },
       })));

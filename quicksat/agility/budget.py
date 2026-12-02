@@ -88,11 +88,11 @@ class Body(Commented):
 
 class PerAxis(Commented):
     """
-    A value for each slew axis.
+    A value about each body axis. No slew uses yaw yet.
 
     Parameters
     ----------
-    roll, pitch : Quantity or float
+    roll, pitch, yaw : Quantity or float
         The figure about each axis
     comments : str, optional
         The user's notes, which quicksat does not read
@@ -102,6 +102,7 @@ class PerAxis(Commented):
 
     roll: InertiaQty | Annotated[float, Field(ge=1.0)]
     pitch: InertiaQty | Annotated[float, Field(ge=1.0)]
+    yaw: InertiaQty | Annotated[float, Field(ge=1.0)]
 
 
 class InertiaCase(Commented):
@@ -375,11 +376,25 @@ class AgilityBudget:
         The moment of inertia about the axis: stated, or a uniform box times the
         appendage factor, in kg*m**2.
         """
+        return self._inertia_about(self.axis.value)
+
+    @property
+    def yaw_inertia(self):
+        """The moment of inertia about yaw, in kg*m**2. No slew uses it yet."""
+        return self._inertia_about("yaw")
+
+    def _inertia_about(self, name: str):
+        """The case's inertia about roll, pitch or yaw, in kg*m**2."""
         if not self.case.is_envelope:
-            return cast(Q_, getattr(self.case.inertia, self.axis.value)).to("kg * m**2")
+            return cast(Q_, getattr(self.case.inertia, name)).to("kg * m**2")
         body = cast(Body, self.case.body)
-        first, second = (body.y, body.x)[self.axis is Axis.PITCH], body.z
-        factor = getattr(self.case.appendage_factor, self.axis.value)
+        # the box's two sides across the axis
+        first, second = {
+            "roll": (body.y, body.z),
+            "pitch": (body.x, body.z),
+            "yaw": (body.x, body.y),
+        }[name]
+        factor = getattr(self.case.appendage_factor, name)
         box = self.mass / 12 * (first**2 + second**2)
         return (box * factor).to("kg * m**2")
 
