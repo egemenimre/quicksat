@@ -4,6 +4,8 @@ All notable changes to quicksat are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+
 ### Added
 
 - The delta-V config takes an optional `thrust`, all the thrusters firing together. With it and a mass budget, `DeltaVBudget.burn_durations()` gives how long each manoeuvre fires them, at the in-orbit wet mass. The budget's table has a `Burn each [min]` column, and the Sizing Editor shows the longest burn. The thrust is taken as constant, so the durations are for information only: a blow-down system's thrust falls as its tank empties. The sizing sample has four 1 N thrusters.
@@ -221,7 +223,8 @@ Initial release.
 - A ground target search, through OpenStreetMap's Nominatim.
 - `python -m quicksat.editor serve FOLDER OUTPUT` serves the Scenario Editor on this computer, with a button that runs the page's files and writes the viewer.
 
-[Unreleased]: https://github.com/egemenimre/quicksat/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/egemenimre/quicksat/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/egemenimre/quicksat/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/egemenimre/quicksat/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/egemenimre/quicksat/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/egemenimre/quicksat/compare/v0.4.0...v0.5.0
