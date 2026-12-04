@@ -25,10 +25,12 @@ inertia_cases:
       y: 1.5 m
       z: 2.0 m
     # Uplift for arrays, radiator and booms. It is per axis, because the
-    # appendages are not symmetric.
+    # appendages are not symmetric. The wings lie along y, so they add to roll
+    # and yaw, and the box is smallest about yaw.
     appendage_factor:
       roll: 1.07
       pitch: 1.02
+      yaw: 1.11
     # Of the load still aboard. The mass comes from the mass budget and this
     # picks the mission point, so the inertia follows the mass automatically.
     propellant: 100 %
@@ -40,12 +42,14 @@ inertia_cases:
     inertia:
       roll: 264.7 kg*m**2
       pitch: 280.0 kg*m**2
+      yaw: 200.0 kg*m**2
 
   # The same spacecraft, tanks empty.
   measured_eol:
     inertia:
       roll: 250.0 kg*m**2
       pitch: 264.0 kg*m**2
+      yaw: 189.0 kg*m**2
 
 # A pyramid, with its symmetry axis along yaw. The momentum and the torque are
 # nameplate figures, per wheel. The use factor and the derating are policy: the

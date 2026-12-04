@@ -255,7 +255,6 @@ function epochCell(item) {
 function powerComments() {
   if (!project.hasPower) return null;
   return el("div", { class: "overall" }, commentsBox(P, "Your comments on the overall power subsystem", {
-    open: true,
     note: `Also for the cell efficiency, the loss factor and the system margin, which have no block of their own. They go in the comments field at the top of ${project.names.power}.`,
   }));
 }
@@ -434,7 +433,7 @@ const SECTIONS = {
       const targetRows = satTargetFiles().filter((name) => targetFiles.has(name)).map((name) => ({ kind: targetKind(name) }));
       const adds = { power: addPower, ...Object.fromEntries(GROUPS.map((group) => [consumptionKind(group), () => addConsumption(group)])), payload_thermal: addThermal };
       body.append(filesTable([{ rows: [...FILES.map(({ kind }) => ({ kind, add: adds[kind] })), ...targetRows] }]));
-      body.append(commentsBox(S, "Your comments on the overall scenario", { open: true, note: `They go in the comments field at the top of ${project.names.scenario}. The comments on the overall power subsystem are in the Power steps.` }));
+      body.append(commentsBox(S, "Your comments on the overall scenario", { note: `They go in the comments field at the top of ${project.names.scenario}. The comments on the overall power subsystem are in the Power steps.` }));
     },
   },
 

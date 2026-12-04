@@ -95,7 +95,7 @@ function deltavYaml() {
   const D = project.deltav;
   const lines = start(D.comments);
   helpLines(lines, 0, "propulsion");
-  block(lines, 0, "propulsion", [["isp", yq(D.propulsion.isp)]], D.propulsion.comments);
+  block(lines, 0, "propulsion", [["isp", yq(D.propulsion.isp)], ["thrust", yq(D.propulsion.thrust)]], D.propulsion.comments);
   lines.push("");
   helpLines(lines, 0, "margin");
   lines.push(`margin: ${yn(D.margin)}`);
@@ -125,9 +125,9 @@ function agilityYaml() {
   for (const c of A.cases.items) {
     const pairs = c.kind === "envelope"
       ? [["body", flowMap(["x", "y", "z"].map((axis) => [axis, yq(c.body[axis])]))],
-         ["appendage_factor", flowMap(["roll", "pitch"].map((axis) => [axis, yn(c.appendage_factor[axis])]))],
+         ["appendage_factor", flowMap(CASE_AXES.map((axis) => [axis, yn(c.appendage_factor[axis])]))],
          ["propellant", yq(c.propellant)]]
-      : [["inertia", flowMap(["roll", "pitch"].map((axis) => [axis, yq(c.inertia[axis])]))]];
+      : [["inertia", flowMap(CASE_AXES.map((axis) => [axis, yq(c.inertia[axis])]))]];
     block(lines, 2, ys(c.name), pairs, c.comments);
   }
   lines.push("");

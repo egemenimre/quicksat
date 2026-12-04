@@ -56,10 +56,10 @@ inertia_cases:
   comments: the names are the notebook's
   first_guess:
     body: {x: 1.5 m, y: 1.5 m, z: 2.0 m, comments: the bus alone}
-    appendage_factor: {roll: 1.07, pitch: 1.02, comments: the arrays}
+    appendage_factor: {roll: 1.07, pitch: 1.02, yaw: 1.11, comments: the arrays}
     comments: from a box
   measured:
-    inertia: {roll: 264.7 kg*m**2, pitch: 280.0 kg*m**2}
+    inertia: {roll: 264.7 kg*m**2, pitch: 280.0 kg*m**2, yaw: 200.0 kg*m**2}
 wheels:
   count: 4
   elevation: 26.5 deg
@@ -129,7 +129,7 @@ def test_an_unknown_key_is_refused(model, text, typo):
 def test_no_location_or_case_may_be_called_comments():
     with pytest.raises(ValidationError, match="no item may take that name"):
         MassBudgetConfig.from_yaml_text("locations:\n  comments: {system_margin: 20}\n")
-    cases = "  comments:\n    inertia: {roll: 1 kg*m**2, pitch: 1 kg*m**2}\n"
+    cases = "  comments:\n    inertia: {roll: 1 kg*m**2, pitch: 1 kg*m**2, yaw: 1 kg*m**2}\n"
     text = AGILITY.replace("  comments: the names are the notebook's\n", cases)
     with pytest.raises(ValidationError, match="no item may take that name"):
         AgilityConfig.from_yaml_text(text)

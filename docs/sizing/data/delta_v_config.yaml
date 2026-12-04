@@ -7,6 +7,8 @@
 propulsion:
   # Hydrazine monopropellant, for the rocket equation.
   isp: 220 s
+  # Four 1 N thrusters firing together, for the burn durations.
+  thrust: 4 N
 
 # Percent, one allowance on the total.
 margin: 5

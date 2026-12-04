@@ -266,6 +266,15 @@ def test_next_port(server):
         EditorServer(POWER, server.output, port=server.server_port)
 
 
+def test_default_output():
+    """With no output folder, the viewer goes in `output`, beside the input folder."""
+    server = EditorServer(POWER)
+    try:
+        assert server.output == TESTS / "power" / "output"
+    finally:
+        server.server_close()
+
+
 @pytest.mark.parametrize(
     "path", ["/", "/quicksat/editor", "/quicksat/status", "/editor"]
 )

@@ -120,12 +120,14 @@ dvconfig:
   info: |-
     <p>The settings of the delta-V budget. The orbit and the design life come from <code>mission.yaml</code>.</p>
     <span class="k">Isp</span><p>The specific impulse, for the rocket equation. Hydrazine monopropellant gives about 220 s.</p>
+    <span class="k">Thrust</span><p>Optional: all the thrusters that fire together, taken as constant over the mission. With it, the budget gives how long each manoeuvre burns, at the in-orbit wet mass, for information only. A blow-down system's thrust falls as its tank empties, so its late burns take longer than shown. A burn that takes a large part of an orbit is no longer one impulse: split the manoeuvre into several burns, or raise its loss factor.</p>
     <span class="k">Margin</span><p>In percent, one allowance on the total delta-V.</p>
     <span class="k">Collision avoidance</span><p>With the return burn, each avoidance goes up and comes back down, which doubles its delta-V. Leave it off when the satellite was due to be raised anyway. The avoidance then also pays off some of the drag make-up.</p>
 
 propulsion:
   file: >-
-    The specific impulse, for the rocket equation.
+    The specific impulse, for the rocket equation. The thrust is optional: all the
+    thrusters firing together, taken as constant, for the burn durations.
 
 margin:
   file: >-
@@ -155,9 +157,10 @@ cases:
     <p>Each case is one spacecraft, with one set of mass properties, such as the spacecraft at the start or the end of its life. The names are yours.</p>
     <span class="k">Selected case</span><p>The case that the agility budget checks against the slews the mission needs. The Budgets tab shows it in full. The others are kept for comparison: the Budgets tab compares them in its table of inertia cases, and the agility notebooks can ask for any of them by name.</p>
     <span class="k">Envelope estimate</span><p>A uniform box, with a factor on each axis for the arrays, radiators and booms. Its inertia follows the mass from the mass budget, at the propellant level given.</p>
-    <span class="k">Stated inertia</span><p>The roll and pitch inertia, as a mass properties report gives them. It is a fixed number: nothing checks that it still matches the mass budget.</p>
+    <span class="k">Stated inertia</span><p>The roll, pitch and yaw inertia, as a mass properties report gives them. It is a fixed number: nothing checks that it still matches the mass budget.</p>
+    <span class="k">Yaw</span><p>Each case gives a yaw figure too, from its box or stated. No slew uses it yet.</p>
     <p>A case is one or the other, never both, so each figure has one source.</p>
-    <span class="k">Axes</span><p>x is along the track, y across it, and z towards nadir.</p>
+    <span class="k">Axes</span><p>x is along the track, y across it, and z towards nadir. A box's inertia about roll comes from y and z, about pitch from x and z, and about yaw from x and y.</p>
 
 selected_case:
   file: >-

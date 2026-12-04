@@ -289,6 +289,17 @@ def _delta_v(delta_v: DeltaVBudget) -> dict:
                 ("item", ["Propellant loaded", _v(loaded, "kg"), "kg"]),
             ],
         )
+        thrust = delta_v.config.propulsion.thrust
+        if thrust is not None:
+            longest = delta_v.burn_durations().max()
+            figures.append(
+                _figure(
+                    "Longest burn",
+                    _v(longest, "min", "{:,.1f}"),
+                    "min",
+                    f"at a constant {_q(thrust, 'N', '{:g}')} N, for information only",
+                )
+            )
     return {"figures": figures, "tables": tables}
 
 
@@ -319,6 +330,17 @@ def _data(data: DataBudget) -> dict:
             f"{_q(data.contact_per_day, 'min', '{:,.0f}')} min of contact a day",
         ),
     ]
+    full_after = data.memory_full_after
+    if full_after is not None:
+        figures.append(
+            _figure(
+                "Memory full after",
+                _v(full_after, "day", "{:,.1f}"),
+                "days",
+                "from empty, with this downlink",
+                bad=True,
+            )
+        )
     runs = [("item", ["1 orbit", _v(data.storage_required(1), "GB")])]
     if orbits is not None:
         needed = data.storage_required()
@@ -484,7 +506,8 @@ class _Agility:
 
     def case_row(self, case: str) -> tuple[str, list]:
         """
-        A case's line in the table of cases: its inertia, and its time for each slew.
+        A case's line in the table of cases: its inertia about each axis, yaw included,
+        and its time for each slew.
         """
         shape = self.config.for_case(case)
         selected = case == self.config.selected_case
@@ -492,11 +515,12 @@ class _Agility:
             case + (" (selected)" if selected else ""),
             "from the mass budget" if shape.is_envelope else "stated",
         ]
-        for axis in (Axis.ROLL, Axis.PITCH):
-            try:
-                cells.append(_v(self.budget(axis, case).inertia, "kg m2", "{:,.1f}"))
-            except Exception:  # the case's error shows on its own table
-                cells.append("—")
+        try:
+            roll, pitch = (self.budget(axis, case) for axis in (Axis.ROLL, Axis.PITCH))
+            inertias = (roll.inertia, pitch.inertia, roll.yaw_inertia)
+            cells += [_v(inertia, "kg m2", "{:,.1f}") for inertia in inertias]
+        except Exception:  # the case's error shows on its own table
+            cells += ["—"] * 3
         checks = {check.name: check for check in self.checks(case)}
         for name in self.slews:
             check = checks.get(name)
@@ -516,7 +540,7 @@ class _Agility:
         """
         selected = self.config.selected_case
         checks = self.checks(selected)
-        titles = ["Case", "Inertia", "Roll [kg m²]", "Pitch [kg m²]"]
+        titles = ["Case", "Inertia", "Roll [kg m²]", "Pitch [kg m²]", "Yaw [kg m²]"]
         for name in self.slews:
             titles += [f"{name} [s]", f"{name} margin [%]"]
         return {

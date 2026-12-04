@@ -4,6 +4,25 @@ All notable changes to quicksat are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- The delta-V config takes an optional `thrust`, all the thrusters firing together. With it and a mass budget, `DeltaVBudget.burn_durations()` gives how long each manoeuvre fires them, at the in-orbit wet mass. The budget's table has a `Burn each [min]` column, and the Sizing Editor shows the longest burn. The thrust is taken as constant, so the durations are for information only: a blow-down system's thrust falls as its tank empties. The sizing sample has four 1 N thrusters.
+- `DataBudget.memory_full_after` gives the days until the mass memory is full, when the downlink does not keep up. The data budget's table and the Sizing Editor show it, only with a negative margin.
+- The Sizing Editor's manoeuvres have up and down buttons, to set their order.
+- Each inertia case gives a yaw inertia, beside roll and pitch: a yaw appendage factor on its box, or a stated yaw inertia. `AgilityBudget.yaw_inertia` gives it, and the Sizing Editor edits it and shows it in the table of cases. No slew uses it yet. The samples take a factor of 1.11, and stated inertias of 200.0 and 189.0 kg m².
+
+### Changed
+
+- Each inertia case needs its yaw figure, as it needs roll and pitch.
+- `python -m quicksat.editor serve` no longer needs an output folder for a scenario. The viewer goes in `output`, beside the input folder, as in the samples.
+- In both editors, a comment box starts closed unless it holds text. The boxes for a whole file used to start open.
+- The Sizing Editor's empty "Orbits without downlink" field shows "none".
+
+### Fixed
+
+- The editors' checks list showed "null" twice: under a note, and at its end when the full check refused no file.
+- The Scenario Editor's 3D panel showed a part that is not flat in red, even when no panel or surface uses it. It is now red only when a panel or a surface takes its area from the part.
+
 ## [0.7.0] - 2026-10-27
 
 ### Added

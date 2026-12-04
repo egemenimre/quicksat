@@ -274,7 +274,8 @@ function showChecksPopover() {
     const step = STEPS.find((s) => s.sections.includes(section));
     return step ? step.title : section;
   };
-  pop.replaceChildren(
+  // replaceChildren writes a null as the text "null", so the empty parts are dropped
+  pop.replaceChildren(...[
     el("h4", { text: "The page's basic checks" }),
     ...state.problems.map((p) => el("a", {
       onclick: () => { goToSection(p.section); pop.hidden = true; },
@@ -282,7 +283,8 @@ function showChecksPopover() {
     }, p.text, el("span", { text: `  ${where(p.section)}` }))),
     state.problems.length ? null : el("p", { text: "Nothing found." }),
     el("p", { text: `This is the simple check: names, units and ranges only. ${CHECKS_NOTE}` }),
-    pythonChecks());
+    pythonChecks(),
+  ].filter(Boolean));
   pop.hidden = false;
 }
 

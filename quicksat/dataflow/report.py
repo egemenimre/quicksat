@@ -161,6 +161,18 @@ def _assemble(budget: "DataBudget") -> pd.DataFrame:
             "input",
         ),
     ]
+    full_after = budget.memory_full_after
+    if full_after is not None:
+        backlog = budget.generated_per_day - budget.downlinked_per_day
+        rows.append(
+            _row(
+                "Memory full after",
+                full_after.to_value("day"),
+                "days",
+                f"from empty, as {backlog.to_value('GB'):,.2f} GB a day stay behind",
+                "storage",
+            )
+        )
     orbits = budget.required_orbits
     if orbits is not None:
         rows.append(

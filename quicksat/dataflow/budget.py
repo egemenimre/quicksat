@@ -225,6 +225,17 @@ class DataBudget:
             u.dimensionless_unscaled
         )
 
+    @property
+    def memory_full_after(self):
+        """
+        The time until the backlog fills the mass memory, from empty, in days, or None
+        when the downlink keeps up.
+        """
+        backlog = self.generated_per_day - self.downlinked_per_day
+        if backlog.value <= 0:
+            return None
+        return (self.model.storage.capacity / backlog * u.day).to("day")
+
     def storage_required(self, orbits_without_downlink: float | None = None):
         """
         The memory needed to hold the data of some orbits with no downlink.

@@ -227,6 +227,9 @@ TorqueQty = non_negative_quantity(u.N * u.m, "torque")
 InertiaQty = non_negative_quantity(u.kg * u.m**2, "moment of inertia")
 """Annotated Quantity type for a moment of inertia (`264.7 kg*m**2`)."""
 
+ForceQty = non_negative_quantity(u.N, "force")
+"""Annotated Quantity type for a force, such as a thrust (`4 N` or `20 mN`)."""
+
 
 COMMENTS = "comments"
 """The key of the user's notes in every block. No named item may take it."""

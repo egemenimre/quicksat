@@ -55,6 +55,8 @@ const NAMES = {
 
 const MASS_CLASSES = ["equipment", "propellant"];
 const AXES = ["roll", "pitch"];
+/** The axes an inertia case gives a figure about: the slew axes, and yaw for later. */
+const CASE_AXES = [...AXES, "yaw"];
 const LAUNCHER = "Launcher";
 const MANOEUVRE_TYPES = ["altitude_change", "collision_avoidance", "inclination_change", "deorbit", "given"];
 const VALUE_UNITS = {
@@ -203,7 +205,7 @@ function readDeltaV(file) {
   const p = mapOf(m.propulsion), c = mapOf(m.collision_avoidance);
   return {
     comments: textOf(m.comments),
-    propulsion: { isp: readQ(p.isp, "s", "isp"), comments: textOf(p.comments) },
+    propulsion: { isp: readQ(p.isp, "s", "isp"), thrust: readQ(p.thrust, "N", "thrust"), comments: textOf(p.comments) },
     margin: readNum(m.margin, "margin", 0),
     collision_avoidance: { return_burn: readBool(c.return_burn, true), comments: textOf(c.comments) },
   };
@@ -228,7 +230,10 @@ function readManoeuvres(file) {
 }
 
 /** A new envelope case, or the envelope half of a case that states its inertia. */
-const envelope = () => ({ body: { x: q("", "m"), y: q("", "m"), z: q("", "m") }, appendage_factor: { roll: 1, pitch: 1 }, propellant: q(100, "%") });
+const envelope = () => ({ body: { x: q("", "m"), y: q("", "m"), z: q("", "m") }, appendage_factor: Object.fromEntries(CASE_AXES.map((axis) => [axis, 1])), propellant: q(100, "%") });
+
+/** An empty stated inertia, about each axis. */
+const statedInertia = () => Object.fromEntries(CASE_AXES.map((axis) => [axis, q("", "kg*m**2")]));
 
 function readAgility(file) {
   const m = mapOf(file && file.data);
@@ -252,15 +257,15 @@ function readAgility(file) {
         const c = mapOf(value);
         const where = `inertia_cases › ${name}`;
         known(`${file.name} › ${where}`, c, ["body", "appendage_factor", "propellant", "inertia"]);
-        const item = { name, kind: c.inertia ? "stated" : "envelope", ...envelope(), inertia: { roll: q("", "kg*m**2"), pitch: q("", "kg*m**2") }, comments: textOf(c.comments) };
+        const item = { name, kind: c.inertia ? "stated" : "envelope", ...envelope(), inertia: statedInertia(), comments: textOf(c.comments) };
         if (c.inertia && (c.body || c.appendage_factor)) notice("changed", `${where} states an inertia and also has an envelope: the editor keeps the stated inertia`);
         if (c.inertia) {
           const i = mapOf(c.inertia);
-          item.inertia = { roll: readQ(i.roll, "kg*m**2", `${where} › roll`), pitch: readQ(i.pitch, "kg*m**2", `${where} › pitch`) };
+          item.inertia = Object.fromEntries(CASE_AXES.map((axis) => [axis, readQ(i[axis], "kg*m**2", `${where} › ${axis}`)]));
         }
         const b = mapOf(c.body), f = mapOf(c.appendage_factor);
         if (c.body) item.body = { x: readQ(b.x, "m", `${where} › x`), y: readQ(b.y, "m", `${where} › y`), z: readQ(b.z, "m", `${where} › z`) };
-        if (c.appendage_factor) item.appendage_factor = { roll: readNum(f.roll, `${where} › roll`), pitch: readNum(f.pitch, `${where} › pitch`) };
+        if (c.appendage_factor) item.appendage_factor = Object.fromEntries(CASE_AXES.map((axis) => [axis, readNum(f[axis], `${where} › ${axis}`)]));
         if (c.propellant != null) item.propellant = readPercent(c.propellant, `${where} › propellant`);
         return item;
       }),

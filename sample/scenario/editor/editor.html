@@ -5444,7 +5444,7 @@ function radioRow(obj, key, options) {
 }
 
 /** The user's comments on a block: written to its `comments` field, and never changed by the editor. */
-function commentsBox(obj, label = "Your comments", { open = false, note } = {}) {
+function commentsBox(obj, label = "Your comments", { note } = {}) {
   const has = () => (obj.comments || "").trim() !== "";
   const summary = el("summary", {}, label, " ", el("span", { class: "has", text: has() ? "· written" : "" }));
   const area = el("textarea", {
@@ -5456,7 +5456,8 @@ function commentsBox(obj, label = "Your comments", { open = false, note } = {}) 
       changed();
     },
   });
-  return el("details", { class: "comments", open: open || has() },
+  // open only when it holds something, so that an empty box takes one line
+  return el("details", { class: "comments", open: has() },
     summary, area,
     el("div", { class: "kept", text: note || "Kept through every edit and save. The lines starting with # in the file are help, and are rewritten on each save." }));
 }
@@ -6362,7 +6363,8 @@ function showChecksPopover() {
     const step = STEPS.find((s) => s.sections.includes(section));
     return step ? step.title : section;
   };
-  pop.replaceChildren(
+  // replaceChildren writes a null as the text "null", so the empty parts are dropped
+  pop.replaceChildren(...[
     el("h4", { text: "The page's basic checks" }),
     ...state.problems.map((p) => el("a", {
       onclick: () => { goToSection(p.section); pop.hidden = true; },
@@ -6370,7 +6372,8 @@ function showChecksPopover() {
     }, p.text, el("span", { text: `  ${where(p.section)}` }))),
     state.problems.length ? null : el("p", { text: "Nothing found." }),
     el("p", { text: `This is the simple check: names, units and ranges only. ${CHECKS_NOTE}` }),
-    pythonChecks());
+    pythonChecks(),
+  ].filter(Boolean));
   pop.hidden = false;
 }
 
@@ -8510,7 +8513,6 @@ function epochCell(item) {
 function powerComments() {
   if (!project.hasPower) return null;
   return el("div", { class: "overall" }, commentsBox(P, "Your comments on the overall power subsystem", {
-    open: true,
     note: `Also for the cell efficiency, the loss factor and the system margin, which have no block of their own. They go in the comments field at the top of ${project.names.power}.`,
   }));
 }
@@ -8689,7 +8691,7 @@ const SECTIONS = {
       const targetRows = satTargetFiles().filter((name) => targetFiles.has(name)).map((name) => ({ kind: targetKind(name) }));
       const adds = { power: addPower, ...Object.fromEntries(GROUPS.map((group) => [consumptionKind(group), () => addConsumption(group)])), payload_thermal: addThermal };
       body.append(filesTable([{ rows: [...FILES.map(({ kind }) => ({ kind, add: adds[kind] })), ...targetRows] }]));
-      body.append(commentsBox(S, "Your comments on the overall scenario", { open: true, note: `They go in the comments field at the top of ${project.names.scenario}. The comments on the overall power subsystem are in the Power steps.` }));
+      body.append(commentsBox(S, "Your comments on the overall scenario", { note: `They go in the comments field at the top of ${project.names.scenario}. The comments on the overall power subsystem are in the Power steps.` }));
     },
   },
 
@@ -10396,6 +10398,11 @@ const view3d = (() => {
   /** A node's own triangles: the node itself, or the primitives the loader put under it. */
   const ownMeshes = (object) => (object.isMesh ? [object] : object.children.filter((c) => c.isMesh && !model.nodes.some((n) => n.object === c)));
 
+  /** Whether a panel or a surface takes its area from the part, which must then be flat. */
+  const flatNeeded = (partName) =>
+    (project.hasPower && P.panels.items.some((p) => p.source === "part" && p.part === partName))
+    || (project.hasThermal && T.surfaces.items.some((s) => s.source === "part" && s.part === partName));
+
   /** A part's area, area-weighted normal and centre in body axes, and whether it is flat to 1 deg. */
   function partGeometry(partName) {
     const objects = objectsOf(partName);
@@ -10475,7 +10482,13 @@ const view3d = (() => {
     if (selection && selection.kind === "part") {
       highlight(selection.name);
       const g = partGeometry(selection.name);
-      text = `<b>${escapeHtml(selection.name)}</b>` + (g ? ` · ${g.flat ? "flat" : `<span class="bad">not flat: faces differ by up to ${g.maxAngle.toFixed(0)}°</span>`} · ${g.area.toFixed(4)} m²` : " · no surface of its own");
+      // red only where a panel or a surface needs the part flat: any other part may be a solid
+      const flatness = (g) => {
+        if (g.flat) return "flat";
+        const notFlat = `not flat: faces differ by up to ${g.maxAngle.toFixed(0)}°`;
+        return flatNeeded(selection.name) ? `<span class="bad">${notFlat}</span>` : `${notFlat}, and no panel or surface uses it`;
+      };
+      text = `<b>${escapeHtml(selection.name)}</b>` + (g ? ` · ${flatness(g)} · ${g.area.toFixed(4)} m²` : " · no surface of its own");
       if (g && g.flat) arrow(g.normal, g.centre, size * 0.4, "#f5b13d", "normal");
     } else if (selection && selection.kind === "panel") {
       const p = selection.item;
